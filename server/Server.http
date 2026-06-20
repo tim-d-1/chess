@@ -1,0 +1,6 @@
+@Server_HostAddress = https://chess-api.redwave-5aac3ed6.eastus.azurecontainerapps.io
+
+GET {{Server_HostAddress}}/api/chess/stats
+Accept: application/json
+
+###
