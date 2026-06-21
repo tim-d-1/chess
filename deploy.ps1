@@ -25,7 +25,7 @@ Write-Host "Checking Docker status..." -ForegroundColor Gray
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Docker daemon is not running. Please start Docker Desktop and try again."
 }
-Write-Host "✓ Docker is running." -ForegroundColor Green
+Write-Host "[OK] Docker is running." -ForegroundColor Green
 
 if (-not $SkipServer) {
     Write-Host "Running compilation check on ASP.NET Core Server..." -ForegroundColor Gray
@@ -37,7 +37,7 @@ if (-not $SkipServer) {
     finally {
         Pop-Location
     }
-    Write-Host "✓ Server compilation check passed." -ForegroundColor Green
+    Write-Host "[OK] Server compilation check passed." -ForegroundColor Green
 }
 
 if (-not $SkipClient) {
@@ -50,7 +50,7 @@ if (-not $SkipClient) {
     finally {
         Pop-Location
     }
-    Write-Host "✓ Client compilation check passed." -ForegroundColor Green
+    Write-Host "[OK] Client compilation check passed." -ForegroundColor Green
 }
 
 Write-Host "=== Pre-flight Checks Passed! ===" -ForegroundColor Green
@@ -61,7 +61,6 @@ if ($LASTEXITCODE -ne 0) {
     Write-Error "Failed to login to ACR."
 }
 
-# Fetch ACR credentials for creating Container Apps
 Write-Host "Retrieving ACR credentials..." -ForegroundColor Gray
 $acrPassword = (& az acr credential show --name $RegistryName --query "passwords[0].value" -o tsv)
 
@@ -81,7 +80,7 @@ if (-not $SkipServer) {
     & az containerapp update --name $ServerAppName --resource-group $ResourceGroup --image $serverImage
     if ($LASTEXITCODE -ne 0) { Write-Error "Container App update failed." }
 
-    Write-Host "✓ Server successfully deployed." -ForegroundColor Green
+    Write-Host "[OK] Server successfully deployed." -ForegroundColor Green
 }
 
 if (-not $SkipClient) {
@@ -98,11 +97,11 @@ if (-not $SkipClient) {
 
     Write-Host "Checking if Client Container App exists..." -ForegroundColor Gray
     $appExists = & az containerapp show --name $ClientAppName --resource-group $ResourceGroup -o json 2>$null
-    
+
     if (-not $appExists) {
         Write-Host "Client Container App doesn't exist. Creating new container app: $ClientAppName..." -ForegroundColor Yellow
         $envName = (& az containerapp show --name $ServerAppName --resource-group $ResourceGroup --query "properties.environmentId" -o tsv).Split("/")[-1]
-        
+
         & az containerapp create `
           --name $ClientAppName `
           --resource-group $ResourceGroup `
@@ -117,9 +116,9 @@ if (-not $SkipClient) {
         Write-Host "Updating Azure Container App: $ClientAppName..." -ForegroundColor Gray
         & az containerapp update --name $ClientAppName --resource-group $ResourceGroup --image $clientImage
     }
-    
+
     if ($LASTEXITCODE -ne 0) { Write-Error "Client deployment failed." }
-    Write-Host "✓ Client successfully deployed." -ForegroundColor Green
+    Write-Host "[OK] Client successfully deployed." -ForegroundColor Green
 }
 
 Write-Host "=== All Requested Deployments Completed Successfully! ===" -ForegroundColor Green
