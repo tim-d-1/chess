@@ -1,23 +1,32 @@
 using Azure.Storage.Blobs;
+using Microsoft.EntityFrameworkCore;
+using Server.Data;
+using Server.State;
+using Server.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Configure CORS to support SignalR credentials
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
     {
-        policy.AllowAnyOrigin()
+        policy.SetIsOriginAllowed(_ => true)
               .AllowAnyMethod()
-              .AllowAnyHeader();
+              .AllowAnyHeader()
+              .AllowCredentials();
     });
 });
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSignalR();
 
-// Register BlobServiceClient with compatibility version V2024_05_04 for Azurite
+// Database Context Factory registration to support transient lifetimes in SignalR WebSockets
+builder.Services.AddDbContextFactory<ChessDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// BlobServiceClient registration
 builder.Services.AddSingleton(sp =>
 {
     var connectionString = builder.Configuration.GetConnectionString("AzureBlobStorage");
@@ -25,9 +34,31 @@ builder.Services.AddSingleton(sp =>
     return new BlobServiceClient(connectionString ?? "UseDevelopmentStorage=true", options);
 });
 
+// Singleton Game State registries and hosted background matchmaking service
+builder.Services.AddSingleton<GameRoomRepository>();
+builder.Services.AddSingleton<MatchmakingRegistry>();
+builder.Services.AddHostedService<MatchmakingService>();
+
 var app = builder.Build();
 
-// Ensure Azure Blob Container exists
+// Ensure PostgreSQL database is created and seeded
+try
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<ChessDbContext>>();
+        using (var db = factory.CreateDbContext())
+        {
+            db.Database.EnsureCreated();
+        }
+    }
+}
+catch (Exception ex)
+{
+    app.Logger.LogError(ex, "Failed to initialize PostgreSQL database.");
+}
+
+// Initialize Azure Blob Storage Container
 try
 {
     var blobServiceClient = app.Services.GetRequiredService<BlobServiceClient>();
@@ -39,7 +70,6 @@ catch (Exception ex)
     app.Logger.LogError(ex, "Failed to initialize Azure Blob Container 'chess-assets'.");
 }
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -52,5 +82,7 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<GameHub>("/hubs/game");
 
 app.Run();
+
