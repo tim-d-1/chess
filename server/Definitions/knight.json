@@ -1,0 +1,15 @@
+{
+  "name": "Knight",
+  "stepLimit": 1,
+  "canJump": true,
+  "vectors": [
+    { "dx": 1, "dy": 2 },
+    { "dx": 2, "dy": 1 },
+    { "dx": -1, "dy": 2 },
+    { "dx": -2, "dy": 1 },
+    { "dx": 1, "dy": -2 },
+    { "dx": 2, "dy": -1 },
+    { "dx": -1, "dy": -2 },
+    { "dx": -2, "dy": -1 }
+  ]
+}

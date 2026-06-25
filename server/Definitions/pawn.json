@@ -1,0 +1,12 @@
+{
+  "name": "Pawn",
+  "stepLimit": 1,
+  "canJump": false,
+  "moveOnlyVectors": [
+    { "dx": 0, "dy": 1 }
+  ],
+  "captureOnlyVectors": [
+    { "dx": 1, "dy": 1 },
+    { "dx": -1, "dy": 1 }
+  ]
+}

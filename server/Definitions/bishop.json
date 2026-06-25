@@ -1,0 +1,11 @@
+{
+  "name": "Bishop",
+  "stepLimit": 8,
+  "canJump": false,
+  "vectors": [
+    { "dx": 1, "dy": 1 },
+    { "dx": -1, "dy": 1 },
+    { "dx": 1, "dy": -1 },
+    { "dx": -1, "dy": -1 }
+  ]
+}
