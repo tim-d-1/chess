@@ -1,5 +1,4 @@
 # deploy.ps1
-# Script to build, test, and deploy Chess.net backend/frontend to Azure Container Apps with pre-flight checks.
 
 [CmdletBinding()]
 param (

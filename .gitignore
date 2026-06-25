@@ -1,0 +1,29 @@
+# dotnet / msbuild
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+.vscode/
+
+# Node / React
+node_modules/
+dist/
+build/
+.npm/
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Rider / RiderAnnotations
+.idea/
+*.sln.iml
