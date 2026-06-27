@@ -43,7 +43,7 @@ if (-not $SkipClient) {
     Write-Host "Running compilation & production build check on React client..." -ForegroundColor Gray
     Push-Location client
     try {
-        & npm run build
+        cmd /c npm run build
         if ($LASTEXITCODE -ne 0) { Write-Error "React/TypeScript compilation check failed." }
     }
     finally {
@@ -95,7 +95,14 @@ if (-not $SkipClient) {
     if ($LASTEXITCODE -ne 0) { Write-Error "Client image push failed." }
 
     Write-Host "Checking if Client Container App exists..." -ForegroundColor Gray
-    $appExists = & az containerapp show --name $ClientAppName --resource-group $ResourceGroup -o json 2>$null
+    $appExists = $null
+    $oldEap = $ErrorActionPreference
+    $ErrorActionPreference = "SilentlyContinue"
+    try {
+        $appExists = & az containerapp show --name $ClientAppName --resource-group $ResourceGroup -o json 2>$null
+    }
+    catch {}
+    $ErrorActionPreference = $oldEap
 
     if (-not $appExists) {
         Write-Host "Client Container App doesn't exist. Creating new container app: $ClientAppName..." -ForegroundColor Yellow
