@@ -11,7 +11,6 @@ public class StandardGameMode : IGameMode
     {
         var board = new Dictionary<Position, Piece>();
 
-        // Set up White pieces
         board[new Position(0, 0)] = new Piece(PieceColor.White, "Rook");
         board[new Position(0, 1)] = new Piece(PieceColor.White, "Knight");
         board[new Position(0, 2)] = new Piece(PieceColor.White, "Bishop");
@@ -26,7 +25,6 @@ public class StandardGameMode : IGameMode
             board[new Position(1, col)] = new Piece(PieceColor.White, "Pawn");
         }
 
-        // Set up Black pieces
         board[new Position(7, 0)] = new Piece(PieceColor.Black, "Rook");
         board[new Position(7, 1)] = new Piece(PieceColor.Black, "Knight");
         board[new Position(7, 2)] = new Piece(PieceColor.Black, "Bishop");

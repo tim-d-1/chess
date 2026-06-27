@@ -29,7 +29,6 @@ public class GameRoom
 
     public List<string> MoveHistory { get; } = new();
 
-    // SemaphoreSlim async lock to guarantee single-threaded updates per game room
     public SemaphoreSlim Lock { get; } = new(1, 1);
 
     private readonly ConcurrentDictionary<string, List<double>> _playerRtts = new(StringComparer.OrdinalIgnoreCase);
@@ -58,7 +57,6 @@ public class GameRoom
                 lock (list)
                 {
                     list.Add(rttMs);
-                    // Keep last 10 samples
                     if (list.Count > 10) list.RemoveAt(0);
                 }
                 return list;
@@ -173,7 +171,6 @@ public class GameRoom
             }
         }
 
-        // Execute move on the BoardState
         var ruleStrategy = GameMode.RuleStrategy;
         var nextBoardState = ruleStrategy.MakeMove(BoardState, from, to, promotionPiece, out errorMessage);
         if (errorMessage != null)

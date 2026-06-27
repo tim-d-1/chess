@@ -64,14 +64,11 @@ public class StandardRuleStrategy : IRuleStrategy
     {
         if (state.ActiveColor != color)
         {
-            // In C# board state, active color determines whose turn it is to move. 
-            // We evaluate checkmate on the active player.
             return false;
         }
 
         if (!IsInCheck(state, color)) return false;
 
-        // If in check, check if any piece has at least one legal move
         foreach (var kvp in state.Board)
         {
             if (kvp.Value.Color == color)
@@ -92,7 +89,6 @@ public class StandardRuleStrategy : IRuleStrategy
         if (state.ActiveColor != color) return false;
         if (IsInCheck(state, color)) return false;
 
-        // If not in check, but no legal moves are available
         foreach (var kvp in state.Board)
         {
             if (kvp.Value.Color == color)
@@ -129,13 +125,12 @@ public class StandardRuleStrategy : IRuleStrategy
 
         int colorMultiplier = piece.Color == PieceColor.White ? 1 : -1;
 
-        // Vector-based movements (King, Knight, Rook, Bishop, Queen)
         if (def.Vectors != null && def.Vectors.Count > 0)
         {
             foreach (var vec in def.Vectors)
             {
                 int limit = def.StepLimit;
-                if (limit <= 0 || limit > 8) limit = 8; // Sliders
+                if (limit <= 0 || limit > 8) limit = 8;
 
                 for (int step = 1; step <= limit; step++)
                 {
@@ -146,21 +141,21 @@ public class StandardRuleStrategy : IRuleStrategy
                     if (destPiece == null)
                     {
                         moves.Add(target);
-                        if (def.CanJump) continue; // Knight doesn't get blocked
+                        if (def.CanJump) continue;
                     }
                     else
                     {
                         if (destPiece.Color != piece.Color)
                         {
-                            moves.Add(target); // Capture
+                            moves.Add(target);
                         }
-                        break; // Blocked by any piece
+                        break;
                     }
                 }
             }
         }
 
-        // Asymmetric/MoveOnly/CaptureOnly movements (Pawns)
+        // Pawns
         if (def.MoveOnlyVectors != null && def.MoveOnlyVectors.Count > 0)
         {
             foreach (var vec in def.MoveOnlyVectors)
@@ -170,7 +165,6 @@ public class StandardRuleStrategy : IRuleStrategy
                 {
                     moves.Add(target);
 
-                    // Pawn 2-step first move validation
                     bool isFirstRow = (piece.Color == PieceColor.White && from.Row == 1) ||
                                       (piece.Color == PieceColor.Black && from.Row == 6);
                     if (isFirstRow)
@@ -205,7 +199,6 @@ public class StandardRuleStrategy : IRuleStrategy
             }
         }
 
-        // Add Castling if it's King
         if (includeCastling && piece.Type.Equals("King", StringComparison.OrdinalIgnoreCase))
         {
             AddCastlingMoves(state, from, piece.Color, moves);
@@ -281,7 +274,7 @@ public class StandardRuleStrategy : IRuleStrategy
         var piece = nextState.GetPiece(from);
         if (piece == null) return nextState;
 
-        // En Passant capture execution
+        // En Passant capture
         if (piece.Type.Equals("Pawn", StringComparison.OrdinalIgnoreCase) && nextState.EnPassantTarget != null && to == nextState.EnPassantTarget)
         {
             int capturedPawnRow = from.Row;
@@ -289,17 +282,17 @@ public class StandardRuleStrategy : IRuleStrategy
             nextState.SetPiece(capturedPos, null);
         }
 
-        // Castling execution
+        // Castling
         if (piece.Type.Equals("King", StringComparison.OrdinalIgnoreCase) && Math.Abs(from.Col - to.Col) == 2)
         {
             int row = from.Row;
-            if (to.Col == 6) // KingSide
+            if (to.Col == 6)
             {
                 var rook = nextState.GetPiece(new Position(row, 7));
                 nextState.SetPiece(new Position(row, 5), rook);
                 nextState.SetPiece(new Position(row, 7), null);
             }
-            else if (to.Col == 2) // QueenSide
+            else if (to.Col == 2)
             {
                 var rook = nextState.GetPiece(new Position(row, 0));
                 nextState.SetPiece(new Position(row, 3), rook);
@@ -316,7 +309,7 @@ public class StandardRuleStrategy : IRuleStrategy
         }
         nextState.EnPassantTarget = nextEnPassantTarget;
 
-        // Promotion handling
+        // Promotion
         var finalPiece = piece;
         bool isPromotionRow = (piece.Color == PieceColor.White && to.Row == 7) ||
                                (piece.Color == PieceColor.Black && to.Row == 0);
@@ -327,11 +320,9 @@ public class StandardRuleStrategy : IRuleStrategy
             finalPiece = new Piece(piece.Color, promo);
         }
 
-        // Move piece
         nextState.SetPiece(from, null);
         nextState.SetPiece(to, finalPiece);
 
-        // Update Castling Rights
         bool wks = nextState.CastlingRights.WhiteKingSide;
         bool wqs = nextState.CastlingRights.WhiteQueenSide;
         bool bks = nextState.CastlingRights.BlackKingSide;
@@ -350,7 +341,6 @@ public class StandardRuleStrategy : IRuleStrategy
             else if (from.Row == 7 && from.Col == 0) bqs = false;
         }
 
-        // Revoke castling rights if a rook is captured on its starting square
         if (to.Row == 0 && to.Col == 7) wks = false;
         else if (to.Row == 0 && to.Col == 0) wqs = false;
         else if (to.Row == 7 && to.Col == 7) bks = false;
@@ -358,7 +348,7 @@ public class StandardRuleStrategy : IRuleStrategy
 
         nextState.CastlingRights = new CastlingRights(wks, wqs, bks, bqs);
 
-        // Update halfmove clock (50-move rule timer)
+        // 50-move rule
         bool isCapture = state.GetPiece(to) != null;
         if (piece.Type.Equals("Pawn", StringComparison.OrdinalIgnoreCase) || isCapture)
         {
@@ -369,7 +359,6 @@ public class StandardRuleStrategy : IRuleStrategy
             nextState.HalfmoveClock++;
         }
 
-        // Increment FullmoveNumber and swap ActiveColor
         if (nextState.ActiveColor == PieceColor.Black)
         {
             nextState.FullmoveNumber++;

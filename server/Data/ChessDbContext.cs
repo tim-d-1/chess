@@ -15,7 +15,6 @@ public class ChessDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Seed initial users for local testing
         modelBuilder.Entity<User>().HasData(
             new User { Username = "GrandmasterHikaru", Rating = 2850, PasswordHash = "hashed_pass" },
             new User { Username = "MagnusC", Rating = 2880, PasswordHash = "hashed_pass" },
